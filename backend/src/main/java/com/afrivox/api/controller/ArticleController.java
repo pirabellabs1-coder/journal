@@ -83,6 +83,24 @@ public class ArticleController {
         return service.similairesParSlug(slug, 3);
     }
 
+    /** Ajoute un « j'aime » à un article. */
+    @PostMapping("/articles/{slug}/like")
+    public java.util.Map<String, Long> aimer(@PathVariable String slug) {
+        return java.util.Map.of("likes", service.aimer(slug));
+    }
+
+    /** Articles portant une étiquette. */
+    @GetMapping("/etiquettes/{tag}/articles")
+    public List<ArticleResume> parEtiquette(@PathVariable String tag) {
+        return service.parEtiquette(tag);
+    }
+
+    /** Articles d'un auteur. */
+    @GetMapping("/auteurs/{nom}/articles")
+    public List<ArticleResume> parAuteur(@PathVariable String nom) {
+        return service.parAuteur(nom);
+    }
+
     /** Commentaires approuvés d'un article. */
     @GetMapping("/articles/{slug}/commentaires")
     public List<CommentaireDto> commentaires(@PathVariable String slug) {

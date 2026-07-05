@@ -62,6 +62,11 @@ public class Article {
 
     private long nombreVues;
 
+    private long likes;
+
+    /** Étiquettes séparées par des virgules, ex. « Économie, Finance ». */
+    private String etiquettes;
+
     public Article() {
     }
 
@@ -165,5 +170,21 @@ public class Article {
 
     public void setNombreVues(long nombreVues) {
         this.nombreVues = nombreVues;
+    }
+
+    public long getLikes() {
+        return likes;
+    }
+
+    public void setLikes(long likes) {
+        this.likes = likes;
+    }
+
+    public String getEtiquettes() {
+        return etiquettes;
+    }
+
+    public void setEtiquettes(String etiquettes) {
+        this.etiquettes = etiquettes;
     }
 }

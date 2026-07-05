@@ -65,6 +65,7 @@ export interface ArticleForm {
   image: string;
   vedette: boolean;
   statut: string;
+  etiquettes: string;
 }
 
 export interface CommentaireAdmin {

@@ -29,6 +29,7 @@ const VIDE: ArticleForm = {
   image: "",
   vedette: false,
   statut: "PUBLIE",
+  etiquettes: "",
 };
 
 export default function FormulaireArticle({ id }: { id?: number }) {
@@ -55,6 +56,7 @@ export default function FormulaireArticle({ id }: { id?: number }) {
           image: a.image ?? "",
           vedette: a.vedette,
           statut: a.statut ?? "PUBLIE",
+          etiquettes: (a.etiquettes ?? []).join(", "),
         })
       )
       .catch(() => setErreur("Impossible de charger cet article."))
@@ -172,6 +174,19 @@ export default function FormulaireArticle({ id }: { id?: number }) {
               rows={2}
               value={form.chapo}
               onChange={(e) => maj("chapo", e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="etiquettes">
+              Étiquettes (séparées par des virgules)
+            </label>
+            <input
+              id="etiquettes"
+              type="text"
+              placeholder="ex. Économie, Finance, Afrique"
+              value={form.etiquettes}
+              onChange={(e) => maj("etiquettes", e.target.value)}
             />
           </div>
 

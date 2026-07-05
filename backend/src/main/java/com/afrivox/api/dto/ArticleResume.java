@@ -3,6 +3,8 @@ package com.afrivox.api.dto;
 import com.afrivox.api.model.Article;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Version résumée d'un article, sans le corps, pour les listes et les cartes.
@@ -19,8 +21,18 @@ public record ArticleResume(
         boolean vedette,
         String statut,
         LocalDateTime datePublication,
-        long nombreVues
+        long nombreVues,
+        long likes,
+        List<String> etiquettes
 ) {
+    public static List<String> parseEtiquettes(String brut) {
+        if (brut == null || brut.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(brut.split(","))
+                .map(String::trim).filter(s -> !s.isEmpty()).toList();
+    }
+
     public static ArticleResume depuis(Article a) {
         return new ArticleResume(
                 a.getId(),
@@ -34,7 +46,9 @@ public record ArticleResume(
                 a.isVedette(),
                 a.getStatut().name(),
                 a.getDatePublication(),
-                a.getNombreVues()
+                a.getNombreVues(),
+                a.getLikes(),
+                parseEtiquettes(a.getEtiquettes())
         );
     }
 }

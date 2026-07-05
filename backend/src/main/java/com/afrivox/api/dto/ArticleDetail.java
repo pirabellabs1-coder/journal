@@ -3,6 +3,7 @@ package com.afrivox.api.dto;
 import com.afrivox.api.model.Article;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Version complète d'un article, avec le corps HTML, pour la page de lecture.
@@ -20,7 +21,9 @@ public record ArticleDetail(
         boolean vedette,
         String statut,
         LocalDateTime datePublication,
-        long nombreVues
+        long nombreVues,
+        long likes,
+        List<String> etiquettes
 ) {
     public static ArticleDetail depuis(Article a) {
         return new ArticleDetail(
@@ -36,7 +39,9 @@ public record ArticleDetail(
                 a.isVedette(),
                 a.getStatut().name(),
                 a.getDatePublication(),
-                a.getNombreVues()
+                a.getNombreVues(),
+                a.getLikes(),
+                ArticleResume.parseEtiquettes(a.getEtiquettes())
         );
     }
 }

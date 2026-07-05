@@ -40,6 +40,7 @@ export default function Pied() {
               <li><Link href="/contact">Contact</Link></li>
               <li><Link href="/equipe">Notre équipe</Link></li>
               <li><Link href="/contact">Nous rejoindre</Link></li>
+              <li><a href="/rss.xml" target="_blank" rel="noopener noreferrer">Flux RSS</a></li>
             </ul>
           </div>
           <div>

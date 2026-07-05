@@ -83,6 +83,39 @@ public class ArticleService {
                 .map(ArticleResume::depuis).toList();
     }
 
+    /** Incrémente le compteur de « j'aime » et renvoie le total. */
+    public long aimer(String slug) {
+        Article a = repository.findBySlug(slug)
+                .orElseThrow(() -> new ArticleIntrouvableException(slug));
+        a.setLikes(a.getLikes() + 1);
+        repository.save(a);
+        return a.getLikes();
+    }
+
+    /** Articles publiés portant une étiquette donnée. */
+    public List<ArticleResume> parEtiquette(String etiquette) {
+        String cible = etiquette.trim().toLowerCase();
+        return repository.findAllByOrderByDatePublicationDesc(PageRequest.of(0, 200))
+                .stream()
+                .filter(ArticleService::estPublie)
+                .filter(a -> a.getEtiquettes() != null
+                        && java.util.Arrays.stream(a.getEtiquettes().split(","))
+                        .map(s -> s.trim().toLowerCase())
+                        .anyMatch(cible::equals))
+                .map(ArticleResume::depuis)
+                .toList();
+    }
+
+    /** Articles publiés signés par un auteur donné. */
+    public List<ArticleResume> parAuteur(String nom) {
+        return repository.findAllByOrderByDatePublicationDesc(PageRequest.of(0, 200))
+                .stream()
+                .filter(ArticleService::estPublie)
+                .filter(a -> a.getAuteur() != null && a.getAuteur().equalsIgnoreCase(nom))
+                .map(ArticleResume::depuis)
+                .toList();
+    }
+
     /**
      * Récupère un article par son slug et incrémente son compteur de vues.
      */
@@ -158,6 +191,7 @@ public class ArticleService {
                 "BROUILLON".equalsIgnoreCase(form.statut())
                         ? com.afrivox.api.model.StatutArticle.BROUILLON
                         : com.afrivox.api.model.StatutArticle.PUBLIE);
+        article.setEtiquettes(form.etiquettes());
     }
 
     /** Garantit l'unicité du slug en ajoutant un suffixe numérique si besoin. */

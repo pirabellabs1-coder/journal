@@ -71,6 +71,31 @@ export function getSimilaires(slug: string): Promise<ArticleResume[]> {
   return recuperer<ArticleResume[]>(`/articles/${slug}/similaires`, []);
 }
 
+export function getArticlesParEtiquette(tag: string): Promise<ArticleResume[]> {
+  return recuperer<ArticleResume[]>(
+    `/etiquettes/${encodeURIComponent(tag)}/articles`,
+    []
+  );
+}
+
+export function getArticlesParAuteur(nom: string): Promise<ArticleResume[]> {
+  return recuperer<ArticleResume[]>(
+    `/auteurs/${encodeURIComponent(nom)}/articles`,
+    []
+  );
+}
+
+export async function aimerArticle(slug: string): Promise<number | null> {
+  try {
+    const r = await fetch(`${BASE}/articles/${slug}/like`, { method: "POST" });
+    if (!r.ok) return null;
+    const data = await r.json();
+    return data.likes as number;
+  } catch {
+    return null;
+  }
+}
+
 export function getCommentaires(slug: string): Promise<Commentaire[]> {
   return recuperer<Commentaire[]>(`/articles/${slug}/commentaires`, []);
 }

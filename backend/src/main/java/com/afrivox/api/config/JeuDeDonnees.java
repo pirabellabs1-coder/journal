@@ -252,6 +252,20 @@ public class JeuDeDonnees {
                 a.setStatut(com.afrivox.api.model.StatutArticle.BROUILLON);
                 repository.save(a);
             });
+
+            // Étiquettes (par rubrique) et « j'aime » de démonstration.
+            java.util.Map<Rubrique, String> tags = java.util.Map.of(
+                    Rubrique.AFRIQUE, "Afrique, Société",
+                    Rubrique.MONDE, "International, Géopolitique",
+                    Rubrique.ECONOMIE, "Économie, Finance",
+                    Rubrique.SPORT, "Sport, Compétition",
+                    Rubrique.CULTURE, "Culture, Arts",
+                    Rubrique.TECH, "Innovation, Numérique");
+            repository.findAll().forEach(a -> {
+                a.setEtiquettes(tags.getOrDefault(a.getRubrique(), "Actualité"));
+                a.setLikes(Math.max(3, a.getNombreVues() / 25));
+                repository.save(a);
+            });
         };
     }
 

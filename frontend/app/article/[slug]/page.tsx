@@ -6,6 +6,7 @@ import CarteArticle from "@/components/CarteArticle";
 import EmplacementPub from "@/components/EmplacementPub";
 import Infolettre from "@/components/Infolettre";
 import BarreProgression from "@/components/BarreProgression";
+import BoutonLike from "@/components/BoutonLike";
 import Commentaires from "./Commentaires";
 
 export const revalidate = 60;
@@ -168,15 +169,41 @@ export default async function PageArticle({
               dangerouslySetInnerHTML={{ __html: article.contenu }}
             />
 
+            {article.etiquettes.length > 0 && (
+              <div className="etiquettes-article">
+                {article.etiquettes.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/etiquette/${encodeURIComponent(tag)}`}
+                    className="etiquette-pastille"
+                  >
+                    #{tag}
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <div className="article-reactions">
+              <BoutonLike slug={slug} likesInitial={article.likes} />
+              <span className="reactions-info">
+                Cet article vous a plu&nbsp;? Partagez-le ou laissez un commentaire.
+              </span>
+            </div>
+
             <EmplacementPub variante="pub-article" slot="2222222222" />
 
             <div className="encart-auteur">
               <div className="avatar-auteur">{initiales(article.auteur)}</div>
               <div>
-                <strong>{article.auteur}</strong>
+                <Link href={`/auteur/${encodeURIComponent(article.auteur)}`} className="lien-auteur">
+                  <strong>{article.auteur}</strong>
+                </Link>
                 <span>
                   Suit l&apos;actualité « {article.rubrique.libelle} » pour
-                  AFRIVOX.
+                  AFRIVOX.{" "}
+                  <Link href={`/auteur/${encodeURIComponent(article.auteur)}`} className="voir-articles-auteur">
+                    Voir tous ses articles →
+                  </Link>
                 </span>
               </div>
             </div>

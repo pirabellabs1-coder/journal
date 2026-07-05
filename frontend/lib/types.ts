@@ -20,6 +20,8 @@ export interface ArticleResume {
   statut: string;
   datePublication: string;
   nombreVues: number;
+  likes: number;
+  etiquettes: string[];
 }
 
 export interface ArticleDetail extends ArticleResume {
