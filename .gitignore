@@ -10,3 +10,6 @@ frontend/.env.local
 # Divers
 .DS_Store
 *.log
+
+# Images téléversées via ldmin
+frontend/public/images/uploads/

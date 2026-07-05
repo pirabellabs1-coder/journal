@@ -229,6 +229,23 @@ public class JeuDeDonnees {
                     "Câbles sous-marins, fibre et réseaux mobiles étendent la couverture, mais des zones entières restent à l'écart.",
                     Rubrique.TECH, "fa-wifi", "David Kamau", false, 5090,
                     "<p>L'accès à Internet progresse rapidement grâce aux investissements dans les infrastructures. Pourtant, le coût et la couverture restent des obstacles pour une partie de la population.</p><p>Réduire cette fracture numérique est essentiel pour ne laisser personne de côté.</p>");
+
+            // Enrichissement : remplace le contenu court des articles phares par
+            // des versions longues (rédigées) chargées depuis articles-riches.json.
+            try (var flux = getClass().getClassLoader().getResourceAsStream("articles-riches.json")) {
+                if (flux != null) {
+                    var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                    java.util.Map<String, String> riches = mapper.readValue(
+                            flux,
+                            new com.fasterxml.jackson.core.type.TypeReference<java.util.Map<String, String>>() {});
+                    riches.forEach((slug, html) -> repository.findBySlug(slug).ifPresent(a -> {
+                        a.setContenu(html);
+                        repository.save(a);
+                    }));
+                }
+            } catch (Exception e) {
+                // En cas de souci de lecture, on conserve le contenu par défaut.
+            }
         };
     }
 

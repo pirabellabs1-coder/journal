@@ -38,7 +38,7 @@ export default function Pied() {
             <ul>
               <li><Link href="/a-propos">À propos</Link></li>
               <li><Link href="/contact">Contact</Link></li>
-              <li><Link href="/a-propos">La rédaction</Link></li>
+              <li><Link href="/equipe">Notre équipe</Link></li>
               <li><Link href="/contact">Nous rejoindre</Link></li>
             </ul>
           </div>

@@ -1,14 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RUBRIQUES_STATIQUES } from "@/lib/api";
 import {
   chargerArticle,
   creerArticle,
   modifierArticle,
+  televerserImage,
   type ArticleForm,
 } from "@/lib/admin";
+import EditeurRiche from "./EditeurRiche";
 
 const ICONES_SUGGEREES = [
   "fa-newspaper", "fa-earth-africa", "fa-globe", "fa-chart-line",
@@ -33,7 +35,9 @@ export default function FormulaireArticle({ id }: { id?: number }) {
   const [form, setForm] = useState<ArticleForm>(VIDE);
   const [chargement, setChargement] = useState(Boolean(id));
   const [envoi, setEnvoi] = useState(false);
+  const [envoiCouverture, setEnvoiCouverture] = useState(false);
   const [erreur, setErreur] = useState("");
+  const champCouverture = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -59,8 +63,27 @@ export default function FormulaireArticle({ id }: { id?: number }) {
     setForm((f) => ({ ...f, [cle]: valeur }));
   }
 
+  async function couvertureChoisie(e: React.ChangeEvent<HTMLInputElement>) {
+    const fichier = e.target.files?.[0];
+    if (!fichier) return;
+    setEnvoiCouverture(true);
+    try {
+      const url = await televerserImage(fichier);
+      maj("image", url);
+    } catch (err) {
+      setErreur(err instanceof Error ? err.message : "Envoi impossible.");
+    } finally {
+      setEnvoiCouverture(false);
+      if (champCouverture.current) champCouverture.current.value = "";
+    }
+  }
+
   async function soumettre(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.contenu.trim() || form.contenu.trim() === "<br>") {
+      setErreur("Le contenu de l'article est obligatoire.");
+      return;
+    }
     setEnvoi(true);
     setErreur("");
     try {
@@ -151,29 +174,40 @@ export default function FormulaireArticle({ id }: { id?: number }) {
           </div>
 
           <div>
-            <label htmlFor="contenu">
-              Contenu * — HTML accepté (&lt;p&gt;, &lt;h2&gt;, &lt;blockquote&gt;, &lt;ul&gt;&lt;li&gt;)
-            </label>
-            <textarea
-              id="contenu"
-              rows={14}
-              required
+            <label>Contenu de l&apos;article *</label>
+            <EditeurRiche
               value={form.contenu}
-              onChange={(e) => maj("contenu", e.target.value)}
-              style={{ fontFamily: "monospace", fontSize: "0.9rem" }}
+              onChange={(html) => maj("contenu", html)}
             />
           </div>
 
           <div className="admin-form-ligne">
             <div>
-              <label htmlFor="image">Image (URL ou /images/mon-image.webp)</label>
-              <input
-                id="image"
-                type="text"
-                placeholder="/images/mon-image.webp"
-                value={form.image}
-                onChange={(e) => maj("image", e.target.value)}
-              />
+              <label htmlFor="image">Image de couverture</label>
+              <div className="champ-avec-upload">
+                <input
+                  id="image"
+                  type="text"
+                  placeholder="/images/… ou téléversez"
+                  value={form.image}
+                  onChange={(e) => maj("image", e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn-upload"
+                  onClick={() => champCouverture.current?.click()}
+                  disabled={envoiCouverture}
+                >
+                  {envoiCouverture ? "Envoi…" : "Téléverser"}
+                </button>
+                <input
+                  ref={champCouverture}
+                  type="file"
+                  accept="image/*"
+                  onChange={couvertureChoisie}
+                  style={{ display: "none" }}
+                />
+              </div>
             </div>
             <div>
               <label htmlFor="icone">Icône (si pas d&apos;image)</label>

@@ -201,3 +201,20 @@ export async function supprimerAbonne(id: number): Promise<void> {
   });
   if (!r.ok) throw new Error("La suppression a échoué.");
 }
+
+// ---------- Upload d'image (route interne Next) ----------
+export async function televerserImage(fichier: File): Promise<string> {
+  const donnees = new FormData();
+  donnees.append("fichier", fichier);
+  const r = await fetch("/api/upload", {
+    method: "POST",
+    headers: { "X-Admin-Token": getJeton() },
+    body: donnees,
+  });
+  if (!r.ok) {
+    const info = await r.json().catch(() => ({}));
+    throw new Error(info.error || "L'envoi de l'image a échoué.");
+  }
+  const data = await r.json();
+  return data.url as string;
+}

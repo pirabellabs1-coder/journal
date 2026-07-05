@@ -60,6 +60,20 @@ export function getRecents(): Promise<ArticleResume[]> {
   return recuperer<ArticleResume[]>("/articles?taille=24", []);
 }
 
+export interface Membre {
+  id: number;
+  nom: string;
+  role: string;
+  bio: string;
+  courriel: string;
+  rubrique: string;
+  nombreArticles: number;
+}
+
+export function getEquipe(): Promise<Membre[]> {
+  return recuperer<Membre[]>("/equipe", []);
+}
+
 // Inscription publique à la lettre d'information.
 export async function inscrireNewsletter(
   courriel: string

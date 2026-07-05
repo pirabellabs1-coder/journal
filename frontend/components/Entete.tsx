@@ -43,6 +43,9 @@ export default function Entete() {
               {r.libelle}
             </Link>
           ))}
+          <Link href="/equipe" className={pathname === "/equipe" ? "actif" : ""}>
+            Équipe
+          </Link>
         </nav>
 
         <div className="entete-actions">
@@ -79,6 +82,9 @@ export default function Entete() {
             {r.libelle}
           </Link>
         ))}
+        <Link href="/equipe" onClick={() => setMenuOuvert(false)}>
+          Équipe
+        </Link>
       </nav>
 
       <div className={`zone-recherche${rechercheOuverte ? " ouvert" : ""}`}>
