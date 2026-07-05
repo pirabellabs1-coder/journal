@@ -246,7 +246,50 @@ public class JeuDeDonnees {
             } catch (Exception e) {
                 // En cas de souci de lecture, on conserve le contenu par défaut.
             }
+
+            // Un article laissé en brouillon pour illustrer le statut (masqué du public).
+            repository.findBySlug("migrations-enjeux-mondiaux").ifPresent(a -> {
+                a.setStatut(com.afrivox.api.model.StatutArticle.BROUILLON);
+                repository.save(a);
+            });
         };
+    }
+
+    /**
+     * Ajoute des commentaires de démonstration sur quelques articles.
+     */
+    @Bean
+    CommandLineRunner initialiserCommentaires(
+            com.afrivox.api.repository.CommentaireRepository repository) {
+        return args -> {
+            if (repository.count() > 0) {
+                return;
+            }
+            creerCommentaire(repository, "zlecaf-marche-commun-africain", "Ibrahim",
+                    "Article très clair sur un sujet complexe. Merci pour cette synthèse !");
+            creerCommentaire(repository, "zlecaf-marche-commun-africain", "Nadia",
+                    "Il faudrait aussi parler des infrastructures routières, c'est le vrai frein selon moi.");
+            creerCommentaire(repository, "mobile-money-revolution-africaine", "Serge",
+                    "Le mobile money a changé ma vie de commerçant. Bel article.");
+            creerCommentaire(repository, "afrobeats-conquete-mondiale", "Aïcha",
+                    "Fière de voir notre musique rayonner partout dans le monde !");
+            creerCommentaire(repository, "intelligence-artificielle-afrique", "Kofi",
+                    "La question des langues locales est essentielle, contente qu'elle soit abordée.");
+            creerCommentaire(repository, "football-africain-formation-locale", "Mamadou",
+                    "Les académies locales sont l'avenir. Espérons que les moyens suivront.");
+        };
+    }
+
+    private void creerCommentaire(
+            com.afrivox.api.repository.CommentaireRepository repository,
+            String slug, String auteur, String contenu) {
+        com.afrivox.api.model.Commentaire c = new com.afrivox.api.model.Commentaire();
+        c.setSlugArticle(slug);
+        c.setAuteur(auteur);
+        c.setContenu(contenu);
+        c.setDateCreation(java.time.LocalDateTime.now().minusHours(repository.count() * 5 + 1));
+        c.setApprouve(true);
+        repository.save(c);
     }
 
     /**

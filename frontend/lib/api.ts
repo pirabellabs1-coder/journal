@@ -60,6 +60,40 @@ export function getRecents(): Promise<ArticleResume[]> {
   return recuperer<ArticleResume[]>("/articles?taille=24", []);
 }
 
+export interface Commentaire {
+  id: number;
+  auteur: string;
+  contenu: string;
+  dateCreation: string;
+}
+
+export function getSimilaires(slug: string): Promise<ArticleResume[]> {
+  return recuperer<ArticleResume[]>(`/articles/${slug}/similaires`, []);
+}
+
+export function getCommentaires(slug: string): Promise<Commentaire[]> {
+  return recuperer<Commentaire[]>(`/articles/${slug}/commentaires`, []);
+}
+
+export async function posterCommentaire(
+  slug: string,
+  auteur: string,
+  contenu: string
+): Promise<{ ok: boolean; commentaire?: Commentaire; message: string }> {
+  try {
+    const r = await fetch(`${BASE}/articles/${slug}/commentaires`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ auteur, contenu }),
+    });
+    if (!r.ok) return { ok: false, message: "Vérifiez les champs (nom et message)." };
+    const commentaire = (await r.json()) as Commentaire;
+    return { ok: true, commentaire, message: "Merci ! Votre commentaire a été publié." };
+  } catch {
+    return { ok: false, message: "Service indisponible. Réessayez plus tard." };
+  }
+}
+
 export interface Membre {
   id: number;
   nom: string;

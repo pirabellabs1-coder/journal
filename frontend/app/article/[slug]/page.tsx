@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getArticle } from "@/lib/api";
-import { dateRelative } from "@/components/CarteArticle";
+import { getArticle, getSimilaires } from "@/lib/api";
+import CarteArticle from "@/components/CarteArticle";
 import EmplacementPub from "@/components/EmplacementPub";
 import Infolettre from "@/components/Infolettre";
+import BarreProgression from "@/components/BarreProgression";
+import Commentaires from "./Commentaires";
 
 export const revalidate = 60;
 
@@ -61,6 +63,8 @@ export default async function PageArticle({
   const nombreMots = article.contenu.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
   const tempsLecture = Math.max(1, Math.round(nombreMots / 200));
 
+  const similaires = await getSimilaires(slug);
+
   // Données structurées Schema.org pour le référencement (Google Actualités, etc.).
   const jsonLd = {
     "@context": "https://schema.org",
@@ -79,6 +83,7 @@ export default async function PageArticle({
 
   return (
     <main>
+      <BarreProgression />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -175,6 +180,21 @@ export default async function PageArticle({
                 </span>
               </div>
             </div>
+
+            {similaires.length > 0 && (
+              <section className="section-similaires">
+                <div className="titre-section">
+                  <h2>À lire aussi</h2>
+                </div>
+                <div className="grille-3">
+                  {similaires.map((a) => (
+                    <CarteArticle key={a.id} article={a} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <Commentaires slug={slug} />
           </article>
 
           <aside className="laterale">

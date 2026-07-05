@@ -54,6 +54,10 @@ public class Article {
     /** Article mis en avant sur la page d'accueil (grande une). */
     private boolean vedette;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StatutArticle statut = StatutArticle.PUBLIE;
+
     private LocalDateTime datePublication;
 
     private long nombreVues;
@@ -137,6 +141,14 @@ public class Article {
 
     public void setVedette(boolean vedette) {
         this.vedette = vedette;
+    }
+
+    public StatutArticle getStatut() {
+        return statut;
+    }
+
+    public void setStatut(StatutArticle statut) {
+        this.statut = statut;
     }
 
     public LocalDateTime getDatePublication() {

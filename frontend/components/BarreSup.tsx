@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import BasculeTheme from "./BasculeTheme";
 
 export default function BarreSup() {
   const [date, setDate] = useState("");
@@ -24,6 +25,7 @@ export default function BarreSup() {
           continu
         </span>
         <span className="reseaux">
+          <BasculeTheme />
           <a href="#" aria-label="Facebook"><i className="fab fa-facebook-f"></i></a>
           <a href="#" aria-label="X (Twitter)"><i className="fab fa-x-twitter"></i></a>
           <a href="#" aria-label="YouTube"><i className="fab fa-youtube"></i></a>

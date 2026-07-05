@@ -23,28 +23,55 @@ public class ArticleService {
         this.repository = repository;
     }
 
+    // Ne renvoie côté public que les articles publiés (pas les brouillons).
+    private static boolean estPublie(Article a) {
+        return a.getStatut() == com.afrivox.api.model.StatutArticle.PUBLIE;
+    }
+
     public List<ArticleResume> tousLesResumes(int page, int taille) {
         Pageable pageable = PageRequest.of(page, taille);
         return repository.findAllByOrderByDatePublicationDesc(pageable)
-                .map(ArticleResume::depuis)
-                .getContent();
+                .stream().filter(ArticleService::estPublie)
+                .map(ArticleResume::depuis).toList();
     }
 
     public List<ArticleResume> parRubrique(String slug, int page, int taille) {
         Rubrique rubrique = Rubrique.parSlug(slug);
         Pageable pageable = PageRequest.of(page, taille);
         Page<Article> resultat = repository.findByRubriqueOrderByDatePublicationDesc(rubrique, pageable);
-        return resultat.map(ArticleResume::depuis).getContent();
+        return resultat.stream().filter(ArticleService::estPublie)
+                .map(ArticleResume::depuis).toList();
     }
 
     public List<ArticleResume> vedettes() {
         return repository.findByVedetteTrueOrderByDatePublicationDesc()
-                .stream().map(ArticleResume::depuis).toList();
+                .stream().filter(ArticleService::estPublie)
+                .map(ArticleResume::depuis).toList();
     }
 
     public List<ArticleResume> plusLus() {
         return repository.findTop6ByOrderByNombreVuesDesc()
-                .stream().map(ArticleResume::depuis).toList();
+                .stream().filter(ArticleService::estPublie)
+                .map(ArticleResume::depuis).toList();
+    }
+
+    /** Similaires à partir du slug (sans incrémenter les vues de l'article). */
+    public List<ArticleResume> similairesParSlug(String slug, int limite) {
+        Article a = repository.findBySlug(slug)
+                .orElseThrow(() -> new ArticleIntrouvableException(slug));
+        return similaires(slug, a.getRubrique().getSlug(), limite);
+    }
+
+    /** Articles de la même rubrique (hors l'article courant), publiés. */
+    public List<ArticleResume> similaires(String slugCourant, String slugRubrique, int limite) {
+        Rubrique rubrique = Rubrique.parSlug(slugRubrique);
+        return repository.findByRubriqueOrderByDatePublicationDesc(rubrique, PageRequest.of(0, 12))
+                .stream()
+                .filter(ArticleService::estPublie)
+                .filter(a -> !a.getSlug().equals(slugCourant))
+                .limit(limite)
+                .map(ArticleResume::depuis)
+                .toList();
     }
 
     public List<ArticleResume> recherche(String q) {
@@ -52,7 +79,8 @@ public class ArticleService {
             return List.of();
         }
         return repository.findTop10ByTitreContainingIgnoreCaseOrChapoContainingIgnoreCase(q, q)
-                .stream().map(ArticleResume::depuis).toList();
+                .stream().filter(ArticleService::estPublie)
+                .map(ArticleResume::depuis).toList();
     }
 
     /**
@@ -126,6 +154,10 @@ public class ArticleService {
         article.setIcone(form.icone());
         article.setImage(form.image());
         article.setVedette(form.vedette());
+        article.setStatut(
+                "BROUILLON".equalsIgnoreCase(form.statut())
+                        ? com.afrivox.api.model.StatutArticle.BROUILLON
+                        : com.afrivox.api.model.StatutArticle.PUBLIE);
     }
 
     /** Garantit l'unicité du slug en ajoutant un suffixe numérique si besoin. */

@@ -20,6 +20,7 @@ export interface Stats {
   totalCollaborateurs: number;
   totalVedettes: number;
   totalAbonnes: number;
+  totalCommentaires: number;
   parRubrique: RubriqueStat[];
   topArticles: TopArticle[];
 }
@@ -63,6 +64,17 @@ export interface ArticleForm {
   icone: string;
   image: string;
   vedette: boolean;
+  statut: string;
+}
+
+export interface CommentaireAdmin {
+  id: number;
+  slugArticle: string;
+  titreArticle: string;
+  auteur: string;
+  contenu: string;
+  dateCreation: string;
+  approuve: boolean;
 }
 
 export function getJeton(): string {
@@ -196,6 +208,29 @@ export async function listerAbonnes(): Promise<Abonne[]> {
 
 export async function supprimerAbonne(id: number): Promise<void> {
   const r = await fetch(`${BASE}/admin/abonnes/${id}`, {
+    method: "DELETE",
+    headers: entetes(),
+  });
+  if (!r.ok) throw new Error("La suppression a échoué.");
+}
+
+// ---------- Commentaires (modération) ----------
+export async function listerCommentaires(): Promise<CommentaireAdmin[]> {
+  const r = await fetch(`${BASE}/admin/commentaires`, { headers: entetes() });
+  if (!r.ok) throw new Error("Impossible de charger les commentaires.");
+  return r.json();
+}
+
+export async function basculerCommentaire(id: number): Promise<void> {
+  const r = await fetch(`${BASE}/admin/commentaires/${id}/approbation`, {
+    method: "PUT",
+    headers: entetes(),
+  });
+  if (!r.ok) throw new Error("Action impossible.");
+}
+
+export async function supprimerCommentaire(id: number): Promise<void> {
+  const r = await fetch(`${BASE}/admin/commentaires/${id}`, {
     method: "DELETE",
     headers: entetes(),
   });

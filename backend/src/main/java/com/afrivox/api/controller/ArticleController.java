@@ -2,11 +2,17 @@ package com.afrivox.api.controller;
 
 import com.afrivox.api.dto.ArticleDetail;
 import com.afrivox.api.dto.ArticleResume;
+import com.afrivox.api.dto.CommentaireDto;
+import com.afrivox.api.dto.CommentaireForm;
 import com.afrivox.api.dto.RubriqueDto;
 import com.afrivox.api.model.Rubrique;
 import com.afrivox.api.service.ArticleService;
+import com.afrivox.api.service.CommentaireService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,9 +29,11 @@ import java.util.List;
 public class ArticleController {
 
     private final ArticleService service;
+    private final CommentaireService commentaireService;
 
-    public ArticleController(ArticleService service) {
+    public ArticleController(ArticleService service, CommentaireService commentaireService) {
         this.service = service;
+        this.commentaireService = commentaireService;
     }
 
     /** Liste des rubriques éditoriales. */
@@ -67,6 +75,24 @@ public class ArticleController {
     @GetMapping("/recherche")
     public List<ArticleResume> recherche(@RequestParam("q") String q) {
         return service.recherche(q);
+    }
+
+    /** Articles similaires (même rubrique) pour la fin de page article. */
+    @GetMapping("/articles/{slug}/similaires")
+    public List<ArticleResume> similaires(@PathVariable String slug) {
+        return service.similairesParSlug(slug, 3);
+    }
+
+    /** Commentaires approuvés d'un article. */
+    @GetMapping("/articles/{slug}/commentaires")
+    public List<CommentaireDto> commentaires(@PathVariable String slug) {
+        return commentaireService.lister(slug);
+    }
+
+    /** Publier un commentaire sur un article. */
+    @PostMapping("/articles/{slug}/commentaires")
+    public CommentaireDto commenter(@PathVariable String slug, @Valid @RequestBody CommentaireForm form) {
+        return commentaireService.poster(slug, form);
     }
 
     /** Enveloppe de la réponse d'accueil. */

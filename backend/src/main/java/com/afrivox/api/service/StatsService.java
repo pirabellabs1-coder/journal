@@ -18,13 +18,16 @@ public class StatsService {
     private final ArticleRepository articleRepository;
     private final CollaborateurRepository collaborateurRepository;
     private final com.afrivox.api.repository.AbonneRepository abonneRepository;
+    private final com.afrivox.api.repository.CommentaireRepository commentaireRepository;
 
     public StatsService(ArticleRepository articleRepository,
                         CollaborateurRepository collaborateurRepository,
-                        com.afrivox.api.repository.AbonneRepository abonneRepository) {
+                        com.afrivox.api.repository.AbonneRepository abonneRepository,
+                        com.afrivox.api.repository.CommentaireRepository commentaireRepository) {
         this.articleRepository = articleRepository;
         this.collaborateurRepository = collaborateurRepository;
         this.abonneRepository = abonneRepository;
+        this.commentaireRepository = commentaireRepository;
     }
 
     public StatsDto calculer() {
@@ -56,6 +59,7 @@ public class StatsService {
                 collaborateurRepository.count(),
                 totalVedettes,
                 abonneRepository.count(),
+                commentaireRepository.count(),
                 parRubrique,
                 top);
     }

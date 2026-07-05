@@ -3,8 +3,10 @@ package com.afrivox.api.controller;
 import com.afrivox.api.dto.AbonneDto;
 import com.afrivox.api.dto.CollaborateurDto;
 import com.afrivox.api.dto.CollaborateurForm;
+import com.afrivox.api.dto.CommentaireAdminDto;
 import com.afrivox.api.dto.StatsDto;
 import com.afrivox.api.service.CollaborateurService;
+import com.afrivox.api.service.CommentaireService;
 import com.afrivox.api.service.NewsletterService;
 import com.afrivox.api.service.StatsService;
 import jakarta.validation.Valid;
@@ -33,13 +35,16 @@ public class AdminExtraController {
     private final StatsService statsService;
     private final CollaborateurService collaborateurService;
     private final NewsletterService newsletterService;
+    private final CommentaireService commentaireService;
 
     public AdminExtraController(StatsService statsService,
                                CollaborateurService collaborateurService,
-                               NewsletterService newsletterService) {
+                               NewsletterService newsletterService,
+                               CommentaireService commentaireService) {
         this.statsService = statsService;
         this.collaborateurService = collaborateurService;
         this.newsletterService = newsletterService;
+        this.commentaireService = commentaireService;
     }
 
     /** Données agrégées pour le tableau de bord (graphiques). */
@@ -84,6 +89,26 @@ public class AdminExtraController {
     @DeleteMapping("/abonnes/{id}")
     public ResponseEntity<Void> supprimerAbonne(@PathVariable Long id) {
         newsletterService.supprimer(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Tous les commentaires (modération). */
+    @GetMapping("/commentaires")
+    public List<CommentaireAdminDto> commentaires() {
+        return commentaireService.listerAdmin();
+    }
+
+    /** Bascule l'approbation (visible/masqué) d'un commentaire. */
+    @PutMapping("/commentaires/{id}/approbation")
+    public ResponseEntity<Void> basculer(@PathVariable Long id) {
+        commentaireService.basculerApprobation(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Supprime un commentaire. */
+    @DeleteMapping("/commentaires/{id}")
+    public ResponseEntity<Void> supprimerCommentaire(@PathVariable Long id) {
+        commentaireService.supprimer(id);
         return ResponseEntity.noContent().build();
     }
 }

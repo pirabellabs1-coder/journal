@@ -17,6 +17,7 @@ public record ArticleResume(
         String icone,
         String image,
         boolean vedette,
+        String statut,
         LocalDateTime datePublication,
         long nombreVues
 ) {
@@ -31,6 +32,7 @@ public record ArticleResume(
                 a.getIcone(),
                 a.getImage(),
                 a.isVedette(),
+                a.getStatut().name(),
                 a.getDatePublication(),
                 a.getNombreVues()
         );

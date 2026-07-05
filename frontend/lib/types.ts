@@ -17,6 +17,7 @@ export interface ArticleResume {
   icone: string;
   image: string | null;
   vedette: boolean;
+  statut: string;
   datePublication: string;
   nombreVues: number;
 }

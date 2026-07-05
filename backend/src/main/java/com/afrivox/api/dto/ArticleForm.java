@@ -16,6 +16,7 @@ public record ArticleForm(
         String auteur,
         String icone,
         String image,
-        boolean vedette
+        boolean vedette,
+        String statut
 ) {
 }

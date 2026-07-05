@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { useDeconnexion } from "./AdminGuard";
 
-type Onglet = "dashboard" | "articles" | "collaborateurs" | "abonnes";
+type Onglet = "dashboard" | "articles" | "commentaires" | "collaborateurs" | "abonnes";
 
 const LIENS: { cle: Onglet; libelle: string; href: string; icone: string }[] = [
   { cle: "dashboard", libelle: "Tableau de bord", href: "/admin", icone: "fa-chart-line" },
   { cle: "articles", libelle: "Articles", href: "/admin/articles", icone: "fa-newspaper" },
+  { cle: "commentaires", libelle: "Commentaires", href: "/admin/commentaires", icone: "fa-comments" },
   { cle: "collaborateurs", libelle: "Collaborateurs", href: "/admin/collaborateurs", icone: "fa-users" },
   { cle: "abonnes", libelle: "Abonnés", href: "/admin/abonnes", icone: "fa-envelope-open-text" },
 ];

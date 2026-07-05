@@ -63,6 +63,11 @@ function Dashboard() {
           libelle="Vues cumulées"
         />
         <CarteStat
+          icone="fa-comments"
+          valeur={stats.totalCommentaires}
+          libelle="Commentaires"
+        />
+        <CarteStat
           icone="fa-envelope-open-text"
           valeur={stats.totalAbonnes}
           libelle="Abonnés newsletter"

@@ -11,6 +11,7 @@ public record StatsDto(
         long totalCollaborateurs,
         long totalVedettes,
         long totalAbonnes,
+        long totalCommentaires,
         List<RubriqueStat> parRubrique,
         List<TopArticle> topArticles
 ) {

@@ -86,6 +86,9 @@ function ListeArticles() {
                     <Link href={`/article/${a.slug}`} className="admin-titre-cell">
                       {a.titre}
                     </Link>
+                    {a.statut === "BROUILLON" && (
+                      <span className="badge-brouillon">Brouillon</span>
+                    )}
                   </td>
                   <td>{a.rubrique.libelle}</td>
                   <td>{a.auteur}</td>

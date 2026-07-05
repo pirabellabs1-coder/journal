@@ -18,6 +18,7 @@ public record ArticleDetail(
         String icone,
         String image,
         boolean vedette,
+        String statut,
         LocalDateTime datePublication,
         long nombreVues
 ) {
@@ -33,6 +34,7 @@ public record ArticleDetail(
                 a.getIcone(),
                 a.getImage(),
                 a.isVedette(),
+                a.getStatut().name(),
                 a.getDatePublication(),
                 a.getNombreVues()
         );

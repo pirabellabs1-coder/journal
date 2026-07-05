@@ -28,6 +28,7 @@ const VIDE: ArticleForm = {
   icone: "fa-newspaper",
   image: "",
   vedette: false,
+  statut: "PUBLIE",
 };
 
 export default function FormulaireArticle({ id }: { id?: number }) {
@@ -53,6 +54,7 @@ export default function FormulaireArticle({ id }: { id?: number }) {
           icone: a.icone ?? "fa-newspaper",
           image: a.image ?? "",
           vedette: a.vedette,
+          statut: a.statut ?? "PUBLIE",
         })
       )
       .catch(() => setErreur("Impossible de charger cet article."))
@@ -233,6 +235,30 @@ export default function FormulaireArticle({ id }: { id?: number }) {
               <img src={form.image} alt="Aperçu" />
             </div>
           )}
+
+          <div>
+            <label>Statut de publication</label>
+            <div className="statut-options">
+              <label className={`statut-choix${form.statut === "PUBLIE" ? " actif" : ""}`}>
+                <input
+                  type="radio"
+                  name="statut"
+                  checked={form.statut === "PUBLIE"}
+                  onChange={() => maj("statut", "PUBLIE")}
+                />
+                <i className="fas fa-circle-check"></i> Publié
+              </label>
+              <label className={`statut-choix${form.statut === "BROUILLON" ? " actif" : ""}`}>
+                <input
+                  type="radio"
+                  name="statut"
+                  checked={form.statut === "BROUILLON"}
+                  onChange={() => maj("statut", "BROUILLON")}
+                />
+                <i className="fas fa-pen-nib"></i> Brouillon
+              </label>
+            </div>
+          </div>
 
           <label className="admin-checkbox">
             <input
