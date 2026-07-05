@@ -1,0 +1,78 @@
+package com.afrivox.api.controller;
+
+import com.afrivox.api.dto.ArticleDetail;
+import com.afrivox.api.dto.ArticleResume;
+import com.afrivox.api.dto.RubriqueDto;
+import com.afrivox.api.model.Rubrique;
+import com.afrivox.api.service.ArticleService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Points d'entrée REST du média AFRIVOX.
+ * Toutes les réponses sont en JSON, sous le préfixe /api.
+ */
+@RestController
+@RequestMapping("/api")
+public class ArticleController {
+
+    private final ArticleService service;
+
+    public ArticleController(ArticleService service) {
+        this.service = service;
+    }
+
+    /** Liste des rubriques éditoriales. */
+    @GetMapping("/rubriques")
+    public List<RubriqueDto> rubriques() {
+        return Arrays.stream(Rubrique.values()).map(RubriqueDto::depuis).toList();
+    }
+
+    /** Tous les articles, les plus récents d'abord (paginé). */
+    @GetMapping("/articles")
+    public List<ArticleResume> articles(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int taille) {
+        return service.tousLesResumes(page, taille);
+    }
+
+    /** Contenu de la page d'accueil : articles en vedette et les plus lus. */
+    @GetMapping("/accueil")
+    public AccueilPayload accueil() {
+        return new AccueilPayload(service.vedettes(), service.plusLus(), service.tousLesResumes(0, 12));
+    }
+
+    /** Articles d'une rubrique donnée (par slug), paginé. */
+    @GetMapping("/rubriques/{slug}/articles")
+    public List<ArticleResume> articlesParRubrique(
+            @PathVariable String slug,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int taille) {
+        return service.parRubrique(slug, page, taille);
+    }
+
+    /** Un article complet par son slug (incrémente le compteur de vues). */
+    @GetMapping("/articles/{slug}")
+    public ArticleDetail article(@PathVariable String slug) {
+        return service.parSlug(slug);
+    }
+
+    /** Recherche plein texte simple sur le titre et le chapô. */
+    @GetMapping("/recherche")
+    public List<ArticleResume> recherche(@RequestParam("q") String q) {
+        return service.recherche(q);
+    }
+
+    /** Enveloppe de la réponse d'accueil. */
+    public record AccueilPayload(
+            List<ArticleResume> vedettes,
+            List<ArticleResume> plusLus,
+            List<ArticleResume> recents) {
+    }
+}

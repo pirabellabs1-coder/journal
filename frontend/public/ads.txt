@@ -1,0 +1,4 @@
+# Fichier ads.txt — Autorise les vendeurs à diffuser de la publicité sur AFRIVOX.
+# Remplacez pub-0000000000000000 par votre identifiant éditeur Google AdSense
+# (visible dans votre compte AdSense, au format ca-pub-XXXXXXXXXXXXXXXX).
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
